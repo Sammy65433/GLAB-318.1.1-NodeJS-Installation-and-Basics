@@ -112,42 +112,63 @@ const port = 3000;
 
 const server = http.createServer((req, res) => {
 
-if (req.url === '/' || req.method === 'GET') { 
-    // Check if the request URL is the root ("/") and the method is GET
-    
+    if (req.url === '/' || req.method === 'GET') {
+        // Check if the request URL is the root ("/") and the method is GET
+
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'text/html');
+        res.write('<h1 style="color: red">Hello World!</h1>');
+        res.write('<p>I wonder what else we can send...</p>');
+        res.end();
+
+    }
+    // Route 2 - JSON response
+    else if (req.url === '/api/info' && req.method === 'GET')
+        // match GET /api/info
+{
+        res.writeHead(200, {
+            'Content-Type': 'application/json'
+        })
+        // status 200 + JSON header
+
+        .end(JSON.stringify({
+            message: 'This is some JSON data',
+            // payload body
+
+            timestamp: new Date()
+        }));
+    // include current timestamp
+} 
+else if (req.url.startsWith('/greet/') && req.method === 'GET')
+// match GET /greet/<name>
+{
+    const name = new URL(req.url, `http://${hostname}:${port}`)
+        // build full URL for parsing
+
+
+        .pathname.split('/')[2];
+    // extract the name segment
+
     res.statusCode = 200;
+    // OK
+
     res.setHeader('Content-Type', 'text/html');
-    res.write('<h1 style="color: red">Hello World!</h1>');
-    res.write('<p>I wonder what else we can send...</p>');
-    res.end();
+    // response will be HTML
 
-}
-// Route 2 - JSON response
-else if (req.url === '/api/info' && req.method === 'GET') {
-    const payload = { message: 'This is some JSON data', timestamp: new Date() };
-    res.statusCode = 200;
-    res.setHeader('Content-Type', 'application/json');
-    res.end(JSON.stringify(payload));
-}
-else if (req.url.startsWith('/greet/') && req.method === 'GET') {
-    // example: http://localhost:3000/greet/Samuel
-
-    const name = new URL(req.url, `http://${hostname}:${port}`).pathname.split('/')[2];
-    res.statusCode = 200;
-    res.setHeader('Content-Type', 'text/plain');
     res.end(`Hello, ${name}!`);
+    // send personalized greeting
 }
-// 404 fallback for any other URL or method
+
+// 404 fallback – any URL/method not handled above
 else {
-    res.statusCode = 404; 
-    // Set the status code to 404 (Not Found) for any other URL or method
-
-    res.setHeader('Content-Type', 'text/plain');
-    res.end('Not Found\n');
+    res.statusCode = 404;
+    // Not Found
+    res.setHeader('Content-Type', 'text/html');
+    // HTML error page
+    res.end('<h1>Not Found</h1><p>The requested resource was not found.</p>');
+    // send error body
 }
-
-}
-);
+});
 
 
 // Finally, we need to tell the server to actually listen for communications. 
